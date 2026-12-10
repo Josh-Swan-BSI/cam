@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pivot Table Example</title>
+    <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" type="text/css" href="https://pivottable.js.org/dist/pivot.css">
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+    <!-- Include jQuery UI -->
+    <script type="text/javascript" src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="https://pivottable.js.org/dist/pivot.js"></script>
+</head>
+<body>
+    <div id="output" style="margin: 30px;"></div>
+
+    <script type="text/javascript">
+        $(function(){
+            $.getJSON("/data", function(mps) {
+                $("#output").pivotUI(mps, {
+                    rows: ["City"],
+                    cols: ["Fruit"],
+                    vals: ["Amount"],
+                    aggregatorName: "Sum",
+                    rendererName: "Table"
+                });
+            });
+        });
+    </script>
+</body>
+</html>

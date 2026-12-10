@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CAM Standards Explorer</title>
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.3/css/dataTables.dataTables.css" />
+    <script type="text/javascript" charset="utf8" src="https://code.jquery.com/jquery-3.5.1.js"></script>
+    <script src="https://cdn.datatables.net/2.0.3/js/dataTables.js"></script>
+
+
+    <style>
+        body {
+            font-family: Segoe UI, sans-serif;
+            zoom: 0.8
+        }
+        #example {
+            margin: 20px auto;
+            width: 80%;
+            box-shadow: 0 2px 2px rgba(0,0,0,0.2);
+        }
+        #example thead input {
+            width: 100%;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+        #example thead tr {
+            background-color: #f7f7f7;
+        }
+        #example tbody tr:nth-child(odd) {
+            background-color: #f9f9f9;
+        }
+        #example tbody tr:nth-child(even) {
+            background-color: #ffffff;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            padding: 5px 10px;
+            margin: 2px;
+            border-radius: 2px;
+            border: 1px solid transparent;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            color: white !important;
+            border: 1px solid #979797;
+            background-color: #585858;
+            background: linear-gradient(to bottom, #585858 0%, #111 100%);
+        }
+
+        #datatable-controls {
+            margin: 10px 10px 10px 0px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .left-controls {
+            display: flex;
+            align-items: center;
+        }
+
+        .right-controls {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        #reset-filters {
+            margin-left: 50px;
+            margin-right: 50px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        #reset-filters:hover {
+            background-color: #111;
+            background: linear-gradient(to bottom, #ffffff 0%, #c7c7c7 100%);
+        }
+
+        .paging_full_numbers {
+            text-align: right;
+        }
+    </style>
+
+    <script>
+$(document).ready(function() {
+    var table = $('#example').DataTable({
+        "order": [],
+        "dom": '<"top"<"left-controls"l><"center-controls"f><"right-controls"p>>rt<"bottom"i>',
+    });
+
+    // Move the reset button into place after DataTables initializes
+    $('<button id="reset-filters" type="button">Reset Filters</button>').appendTo('.left-controls');
+
+    // Reset filters on button click
+    $('#reset-filters').on('click', function() {
+        // Clear all column filters
+        table.columns().search('').draw();
+
+        // Reset all dropdowns to "All"
+        $('#example thead select').val('').trigger('change');
+
+        // Clear all text inputs in the filter row
+        $('#example thead input').val('');
+
+        // Trigger the change event on inputs to reapply the empty search
+        $('#example thead input').trigger('keyup');
+
+         // Clear the global search
+         table.search('').draw();
+
+        // Clear the global search input field (if manually needed)
+        $('.dataTables_filter input').val('');
+    });
+
+    // Create a row for the search inputs
+    var searchRow = $('<tr>').appendTo('#example thead');
+
+    table.columns().eq(0).each(function (colIdx) {
+        if (colIdx === 2 || colIdx === 3) { // For the 2nd column (Title)
+            // Create a select dropdown
+            var select = $('<select>', {
+                'aria-label': 'Filter Title'
+            }).appendTo($('<th>').appendTo(searchRow));
+
+            // Add an empty option to the dropdown
+            select.append('<option value="">All</option>');
+
+            // Store the original options for the dropdown
+            var originalOptions = [];
+
+            // Populate the dropdown with unique values from the column
+            table.column(colIdx).data().unique().sort().each(function (d, j) {
+                select.append('<option value="' + d + '">' + d + '</option>');
+            });
+            // Function to update the dropdown options based on current table data
+            function updateDropdownOptions() {
+                var currentData = table.column(colIdx, { search: 'applied' }).data().unique().sort();
+                select.find('option').each(function () {
+                    var value = $(this).val();
+                    if (value !== "") {
+                        if (currentData.toArray().indexOf(value) === -1) {
+                            // Disable options that are not present in the current filtered data
+                            $(this).prop('disabled', true).css('color', '#CCCCCC');
+                        } else {
+                            // Enable options that are present
+                            $(this).prop('disabled', false).css('color', '');
+                        }
+                    }
+                });
+            }
+            // Apply the search on change
+            select.on('change', function () {
+                table.column(colIdx).search($(this).val()).draw();
+            });
+
+            // Update the dropdown options whenever the table is redrawn
+            table.on('draw', function () {
+                updateDropdownOptions();
+            });
+        }
+        else if (colIdx === 4) {
+            // Create a select dropdown for predefined options
+            var select = $('<select>', {
+                'aria-label': 'Filter Themes'
+            }).appendTo($('<th>').appendTo(searchRow));
+
+            // Add an empty option to the dropdown
+            select.append('<option value="">All</option>');
+
+            // Add predefined options
+            var themes = [
+                "A.I.", "Safety", "Security", "Communication and Data sharing",
+                "Human factors", "Simulation", "Geospatial/ Map services",
+                "Perception / Sensors", "ADAS/AD functions", "Terminology",
+                "Engineering and Management"
+            ];
+
+            themes.forEach(function (theme) {
+                select.append('<option value="' + theme + '">' + theme + '</option>');
+            });
+
+            // Apply the search on change
+            //select.on('change', function () {
+              //  var searchTerm = $(this).val().toLowerCase();
+                //table.column(colIdx).search(searchTerm ? searchTerm : '', true, false).draw();
+            //});
+            select.on('change', function () {
+                var searchTerm = $(this).val();
+
+                if (searchTerm) {
+                    // Escape special characters in the search term for regex safety
+                    var escapedSearchTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    table.column(colIdx).search(escapedSearchTerm, true, false).draw(); // Use regex for "contains" match
+                } else {
+                    table.column(colIdx).search('', false, false).draw(); // Clear search
+                }
+            });
+
+            function decodeHtmlEntities(str) {
+                var textarea = document.createElement('textarea');
+                textarea.innerHTML = str;
+                return textarea.value;
+            }
+
+            // Function to update the dropdown options based on current table data
+            function updateDropdownOptions() {
+                var currentData = table.column(colIdx, { search: 'applied' }).data().unique().sort();
+                select.find('option').each(function () {
+                    var value = $(this).val();
+                    var matchFound = currentData.toArray().some(function (data) {
+                        return decodeHtmlEntities(data) === value;
+                    });
+                    if (value !== "") {
+                        if (currentData.toArray().indexOf(value) === -1) {
+                            // Disable and gray out options that are not present in the current filtered data
+                            $(this).prop('disabled', true).css('color', '#ccc');
+
+                        } else {
+                            // Enable and reset options that are present
+                            $(this).prop('disabled', false).css('color', '');
+                        }
+                    }
+                });
+            }
+            // Update the dropdown options whenever the table is redrawn
+            table.on('draw', function () {
+                updateDropdownOptions();
+            });
+
+            // Initial update of dropdown options
+            updateDropdownOptions();
+        }
+        else {
+            // Create a search input for other columns
+            var searchInput = $('<input>', {
+                type: 'text',
+                placeholder: 'Filter...',
+                'aria-label': 'Search Column'
+            })
+            .on('click', function(e) {
+                e.stopPropagation();
+            })
+            .on('keyup change clear', function () {
+                table.column(colIdx).search(this.value).draw();
+            });
+
+            // Append the search input to the search row
+            $('<th>').append(searchInput).appendTo(searchRow);
+        }
+    });
+
+    // Stop sorting when clicking on the search input
+    $('#example thead').on('click', 'input, select', function(e) {
+        e.stopPropagation();
+    });
+});
+    </script>
+</head>
+<body>
+    <h1>Explore CAM Standards</h1>
+    <table id="example" class="display" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Standard Number</th>
+                    <th>Title</th>
+                    <th>Progress</th>
+                    <th>Issuing Body</th>
+                    <th>Theme</th>
+                </tr>
+            </thead>
+            <tbody>
