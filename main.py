@@ -1,11 +1,18 @@
 import pandas as pd
 import os
+from pathlib import Path
 
 """This script converts the data for the CAM project into a table that is uploaded to GitHub"""
 
 INPUT_WORKBOOK = "input_workbooks/CAM Example.xlsx"
 
+def add_directories():
+    directories = ["data", "tests", "templates", "input_workbooks", "archive"]
+    for directory in directories:
+        Path(directory).mkdir(parents=True, exist_ok=True)
+
 def transform_data(df: pd.DataFrame):
+    add_directories()
     df = df.astype(str)
 
     expected = ['Standard Number', 'Title', 'Issuing body', 'Progress', 'AI', 'Safety', 'Security', 'Communication and data sharing', 'Human factors', 'Simulation', 'Geospatial map services', 'Perception sensors', 'ADAS/AD functions', 'Terminology', 'Engineering and managment', 'url']
@@ -50,7 +57,7 @@ def transform_data(df: pd.DataFrame):
     return df_finished
 
 def convert_to_html(df: pd.DataFrame):
-
+    add_directories()
     df = df.astype(str)
 
     # open start of html template
