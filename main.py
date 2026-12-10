@@ -6,6 +6,7 @@ from pathlib import Path
 
 INPUT_WORKBOOK = "input_workbooks/CAM Example.xlsx"
 
+# Helper function to create the directories you need
 def add_directories():
     directories = ["data", "tests", "templates", "input_workbooks", "archive"]
     for directory in directories:
@@ -15,6 +16,7 @@ def transform_data(df: pd.DataFrame):
     add_directories()
     df = df.astype(str)
 
+    # these have to be the same length
     expected = ['Standard Number', 'Title', 'Issuing body', 'Progress', 'AI', 'Safety', 'Security', 'Communication and data sharing', 'Human factors', 'Simulation', 'Geospatial map services', 'Perception sensors', 'ADAS/AD functions', 'Terminology', 'Engineering and managment', 'url']
     cleaned_columns = ['Standard Number', 'Title', 'Issuing Body', 'Progress', 'A.I.', 'Safety', 'Security', 'Communication and Data sharing', 'Human factors', 'Simulation', 'Geospatial/ Map services', 'Perception / Sensors', 'ADAS/AD functions', 'Terminology', 'Engineering and Management', 'Link']
 
